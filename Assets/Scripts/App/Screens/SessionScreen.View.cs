@@ -396,6 +396,9 @@ namespace RehabLens.App
       {
         SetState(Icon.Lock, t.warn, Strings.T("camera.permission.title"), Strings.T("camera.permission.forever"));
         AddStateButton(Strings.T("camera.permission.openSettings"), ButtonKind.Primary, PermissionService.OpenAppSettings, Icon.Settings);
+        // Android also reports "denied for good" after an "Only this time" grant expires, or when it
+        // auto-revokes an unused app's permission; the system dialog still works then.
+        AddStateButton(Strings.T("camera.permission.allow"), ButtonKind.Secondary, RequestCamera, Icon.Camera);
       }
       else
       {

@@ -32,6 +32,8 @@ namespace RehabLens.App
 
     private readonly PoseFrame _frame = new PoseFrame();
     private readonly PoseSmoother _smoother = new PoseSmoother();
+    // What's shown and framed: rides over single dropped detections.
+    private readonly PoseHold _poseHold = new PoseHold();
     private long _frameVersion;
     private float _lastPoseTime = float.NegativeInfinity;
 
@@ -66,6 +68,9 @@ namespace RehabLens.App
 
     public override bool Transparent => true;
 
+    /// <summary>A set has started and isn't finished: running, paused, or counting down to resume.</summary>
+    private bool SetInProgress => _tracker != null && (_phase == Phase.Active || _phase == Phase.Paused || (_phase == Phase.Countdown && _resuming));
+
     public override void OnShow()
     {
       _exercise = App.Selected;
@@ -81,7 +86,7 @@ namespace RehabLens.App
 
     public override void OnHide()
     {
-      if (_tracker != null && (_phase == Phase.Active || _phase == Phase.Paused))
+      if (SetInProgress)
       {
         // Shouldn't happen (finishing replaces this screen), but never lose a started session.
         App.History.Save(BuildRecord(SessionStatus.StoppedEarly));
@@ -104,7 +109,7 @@ namespace RehabLens.App
         App.Dialog.Cancel();
         return true;
       }
-      if (_phase == Phase.Active || _phase == Phase.Paused || (_phase == Phase.Countdown && _resuming))
+      if (SetInProgress)
       {
         if (_phase != Phase.Paused)
         {
@@ -202,6 +207,7 @@ namespace RehabLens.App
           _smoother.Apply(_frame);
         }
         App.Overlay.ProjectToScreen(_frame);
+        _poseHold.Observe(_frame, now);
         if (_phase != Phase.Starting)
         {
           App.Debug.Observe(_frame, App.Pipeline.Runner, _exercise, _phase == Phase.Active ? _tracker : null,
@@ -217,13 +223,13 @@ namespace RehabLens.App
           UpdateStarting();
           break;
         case Phase.GettingReady:
-          UpdateGettingReady(now, gotFrame, poseVisible);
+          UpdateGettingReady(now, gotFrame);
           break;
         case Phase.Countdown:
           UpdateCountdown(now, gotFrame, poseVisible);
           break;
         case Phase.Active:
-          UpdateActive(now, gotFrame, poseVisible);
+          UpdateActive(now, gotFrame);
           break;
       }
       AnimateView(now);
@@ -252,7 +258,7 @@ namespace RehabLens.App
       RenderStarting(pipeline.Stage);
     }
 
-    private void UpdateGettingReady(float now, bool gotFrame, bool poseVisible)
+    private void UpdateGettingReady(float now, bool gotFrame)
     {
       if (!App.Pipeline.IsRunning)
       {
@@ -266,13 +272,10 @@ namespace RehabLens.App
         _tooDark = brightness >= 0f && brightness < _minBrightness;
       }
 
-      var result = FramingCheck.Evaluate(poseVisible ? _frame : null, _exercise.Framing, _exercise.View,
+      var result = FramingCheck.Evaluate(_poseHold.Current(now), _exercise.Framing, _exercise.View,
         new Vector2(UnityEngine.Screen.width, UnityEngine.Screen.height));
       _lastFraming = result;
-      if (gotFrame || !poseVisible)
-      {
-        ShowSkeleton(poseVisible, null, false);
-      }
+      ShowSkeleton(now, gotFrame, null, false);
 
       var ok = result.Ok && !_tooDark;
       if (ok)
@@ -302,10 +305,7 @@ namespace RehabLens.App
         Enter(Phase.GettingReady);
         return;
       }
-      if (gotFrame)
-      {
-        ShowSkeleton(poseVisible, null, false);
-      }
+      ShowSkeleton(now, gotFrame, null, false);
       var remaining = _countdownSeconds - (now - _phaseEnteredAt);
       if (remaining <= 0f)
       {
@@ -352,7 +352,7 @@ namespace RehabLens.App
       Enter(Phase.Active);
     }
 
-    private void UpdateActive(float now, bool gotFrame, bool poseVisible)
+    private void UpdateActive(float now, bool gotFrame)
     {
       _activeSeconds += Time.unscaledDeltaTime;
       if (gotFrame)
@@ -360,10 +360,7 @@ namespace RehabLens.App
         // Including no-pose frames: they tell the tracker not to bridge the gap into hold time.
         _tracker.Update(_frame);
       }
-      if (gotFrame || !poseVisible)
-      {
-        ShowSkeleton(poseVisible, _tracker.ActiveFaultJoints, _tracker.InPosition);
-      }
+      ShowSkeleton(now, gotFrame, _tracker.ActiveFaultJoints, _tracker.InPosition);
       if (_finishPending)
       {
         FinishSession();
@@ -507,7 +504,7 @@ namespace RehabLens.App
         return;
       }
       _pausedByBackground = background;
-      ShowSkeleton(false, null, false);
+      App.Overlay.Hide();
       Enter(Phase.Paused);
     }
 
@@ -554,23 +551,20 @@ namespace RehabLens.App
     /// </summary>
     private void OnApplicationPause(bool paused)
     {
-      if (!paused || _tracker == null || !isActiveAndEnabled)
+      if (!paused || !isActiveAndEnabled || !SetInProgress)
       {
         return;
       }
-      if (_phase == Phase.Active || _phase == Phase.Paused || (_phase == Phase.Countdown && _resuming))
+      App.History.Save(BuildRecord(SessionStatus.StoppedEarly));
+      if (_phase != Phase.Paused)
       {
-        App.History.Save(BuildRecord(SessionStatus.StoppedEarly));
-        if (_phase != Phase.Paused)
-        {
-          Pause(true);
-        }
+        Pause(true);
       }
     }
 
     private void OnApplicationQuit()
     {
-      if (_tracker != null && (_phase == Phase.Active || _phase == Phase.Paused))
+      if (SetInProgress)
       {
         App.History.Save(BuildRecord(SessionStatus.StoppedEarly));
       }
@@ -587,7 +581,7 @@ namespace RehabLens.App
           Resume();
           break;
         case VoiceCommand.Stop:
-          if (_phase == Phase.Active || _phase == Phase.Paused)
+          if (SetInProgress)
           {
             FinishSession();
           }
@@ -610,17 +604,20 @@ namespace RehabLens.App
       _frame.HasPose = false;
       _lastPoseTime = float.NegativeInfinity;
       _smoother.Reset();
+      _poseHold.Clear();
     }
 
-    private void ShowSkeleton(bool poseVisible, IReadOnlyCollection<PoseLandmark> badJoints, bool assessing)
+    /// <summary>Redraws on each new frame, and hides the skeleton once the pose has been gone past the grace period.</summary>
+    private void ShowSkeleton(float now, bool gotFrame, IReadOnlyCollection<PoseLandmark> badJoints, bool assessing)
     {
-      if (poseVisible)
-      {
-        App.Overlay.Show(_frame, badJoints, assessing);
-      }
-      else
+      var pose = _poseHold.Current(now);
+      if (pose == null)
       {
         App.Overlay.Hide();
+      }
+      else if (gotFrame)
+      {
+        App.Overlay.Show(pose, badJoints, assessing);
       }
     }
   }
