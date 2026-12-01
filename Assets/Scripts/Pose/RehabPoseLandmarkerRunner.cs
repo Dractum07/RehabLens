@@ -236,6 +236,8 @@ namespace RehabLens.Pose
             if (req.hasError)
             {
               Debug.LogWarning("Failed to read texture from the image source");
+              // Back to the pool: ten leaked frames would empty it and freeze tracking for good.
+              textureFrame.Release();
               continue;
             }
             image = textureFrame.BuildCPUImage();
