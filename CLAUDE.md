@@ -291,8 +291,10 @@ guide, migration notes, deviations and limitations.
   output in `video/out/`). Its app screens are UiSnapshot previews with sample data. Re-render with
   `npx explainroo@0.6.2 render video` (needs Node, ffmpeg and Chrome).
 - **Skills:** six skills from mattpocock/skills are in `.claude/skills/` (see its README).
-- **Git:** `.gitattributes` exists (so the "no .gitattributes" note below is outdated), but has no
-  LFS rule for `*.bytes`, `*.aar` or `*.dylib` yet.
+- **Git (2026-12-01):** at the user's request, everything was committed on branch `rehablens-app`
+  and pushed to the private repo `github.com/Dractum07/RehabLens` (not yet merged into `main`).
+  `.gitattributes` now covers `*.bytes`, `*.aar`, `*.dylib` and the iOS framework binary with LFS.
+  The older notes elsewhere in this file about untracked assets and missing LFS rules are outdated.
 
 **Thresholds are starting values from the brief, not measured.** Tune them with the debug view
 and recorder, and record each change as a deviation here.
