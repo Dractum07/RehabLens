@@ -105,3 +105,14 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# RehabLens: output written by Unity tools and builds
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/Assets/Resources/PerformanceTestRun*
+# Meta of the empty folder those test-run files are written into
+/Assets/Resources.meta
+/*_BurstDebugInformation_DoNotShip/
+
+# Per-user Claude Code settings (the shared skills in .claude/skills are committed)
+/.claude/settings.local.json
