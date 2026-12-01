@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: situp
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: situp
+    displayName: Sit-ups
+    order: 8
+    mode: 0
+    framing: 2
+    cameraView: 2
+    cameraHint: Phone on the floor, side-on to you, about 2 m away.
+    instructions: Lie on your back, knees bent, feet flat. Sit up until your chest
+      is close to your knees, then lower back down.
+    keyCues:
+    - Knees bent, feet flat
+    - Chest towards your knees
+    - Lower back down with control
+    primary:
+      type: 0
+      joints: 0b0000001700000019000000
+      side: 5
+      space: 0
+    rep:
+      restThreshold: 120
+      peakThreshold: 70
+      minRepSeconds: 1
+      perSide: 0
+      partialCue: Sit up all the way. Bring your chest towards your knees.
+      partialFraction: 0.4
+      targetReps: 10
+      peakChecks: []
+      restChecks: []
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 1700000019000000
+        side: 5
+        space: 1
+      min: 0
+      max: 75
+      cue: 
+    positionHint: Lie on your back side-on to the camera, knees bent, feet flat.
+    formRules:
+    - id: knees_bent
+      metric:
+        type: 0
+        joints: 17000000190000001b000000
+        side: 5
+        space: 0
+      min: 30
+      max: 120
+      phase: 0
+      cue: Keep your knees bent.
+      minDurationSeconds: 0.4
+      highlight: 17000000190000001b000000

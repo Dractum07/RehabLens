@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: shoulder_press
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: shoulder_press
+    displayName: Shoulder Press
+    order: 6
+    mode: 0
+    framing: 1
+    cameraView: 1
+    cameraHint: Phone at chest height, about 1.5-2 m away, facing you.
+    instructions: Hands at shoulder height, elbows bent. Press straight up until
+      your arms are straight above your head, then lower back down.
+    keyCues:
+    - Start with hands at shoulder height
+    - Press until arms are straight overhead
+    - Brace your core, don't arch
+    primary:
+      type: 0
+      joints: 0b0000000d0000000f000000
+      side: 2
+      space: 0
+    rep:
+      restThreshold: 100
+      peakThreshold: 160
+      minRepSeconds: 0.8
+      perSide: 0
+      partialCue: Press all the way up until your arms are straight.
+      partialFraction: 0.4
+      targetReps: 10
+      peakChecks:
+      - metric:
+          type: 4
+          joints: 0b0000000f000000
+          side: 3
+          space: 1
+        min: 0
+        max: 100
+        cue: 
+      - metric:
+          type: 4
+          joints: 000000000f000000
+          side: 3
+          space: 1
+        min: 0
+        max: 100
+        cue: Press all the way up, above your head.
+      restChecks:
+      - metric:
+          type: 4
+          joints: 0b0000000f000000
+          side: 2
+          space: 1
+        min: -0.35
+        max: 100
+        cue: 
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 30
+      cue: 
+    positionHint: Stand or sit upright facing the camera, hands at shoulder height.
+    formRules:
+    - id: back_arch
+      metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 20
+      phase: 0
+      cue: Don't arch your back. Brace your core.
+      minDurationSeconds: 0.4
+      highlight: 0b00000017000000

@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: squat
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: squat
+    displayName: Squats
+    order: 1
+    mode: 0
+    framing: 0
+    cameraView: 1
+    cameraHint: Phone at waist height, 2-3 m away, facing you or at 45 degrees.
+    instructions: Feet shoulder-width apart. Squat until your thighs are parallel
+      to the floor, then stand all the way up.
+    keyCues:
+    - Thighs parallel to the floor
+    - Knees in line with your toes
+    - Chest up, back straight
+    primary:
+      type: 0
+      joints: 17000000190000001b000000
+      side: 2
+      space: 0
+    rep:
+      restThreshold: 165
+      peakThreshold: 100
+      minRepSeconds: 0.8
+      perSide: 0
+      partialCue: Squat lower. Aim for thighs parallel to the floor.
+      partialFraction: 0.4
+      targetReps: 10
+      peakChecks: []
+      restChecks: []
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 60
+      cue: 
+    positionHint: Stand facing the camera with your feet shoulder-width apart.
+    formRules:
+    - id: knees_caving
+      metric:
+        type: 1
+        joints: 190000001a0000001b0000001c000000
+        side: 6
+        space: 0
+      min: 0.8
+      max: 100
+      phase: 2
+      cue: Push your knees out, in line with your toes.
+      minDurationSeconds: 0.4
+      highlight: 190000001a0000001b0000001c000000
+    - id: torso_lean
+      metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 45
+      phase: 2
+      cue: Keep your chest up. Don't lean too far forward.
+      minDurationSeconds: 0.4
+      highlight: 0b00000017000000
