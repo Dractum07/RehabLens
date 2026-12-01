@@ -41,6 +41,7 @@ namespace RehabLens.Core
     private readonly float _partialFraction;
 
     private double _leftRestAt;
+    private double _excludedSeconds;
     private float _bestProgress;
     private bool _gated;
 
@@ -52,6 +53,12 @@ namespace RehabLens.Core
 
     /// <summary>When the current movement left the rest zone.</summary>
     public double MovementStartedAt => _leftRestAt;
+
+    /// <summary>How long the current movement has really taken at <paramref name="time" />: excluded gaps don't count.</summary>
+    public double MovementSeconds(double time) => time - _leftRestAt - _excludedSeconds;
+
+    /// <summary>Time nobody was being tracked (pose lost, set paused): not part of the current movement.</summary>
+    public void ExcludeTime(double seconds) => _excludedSeconds += seconds;
 
     public RepCounter(float restThreshold, float peakThreshold, float minRepSeconds, float partialFraction)
     {
@@ -92,6 +99,7 @@ namespace RehabLens.Core
             return RepEvent.None;
           }
           _leftRestAt = time;
+          _excludedSeconds = 0.0;
           _bestProgress = countedProgress;
           _gated = engaged && inPeakZone && !peakConditionsMet;
           Phase = atPeak ? RepPhase.Peak : RepPhase.Moving;
@@ -122,7 +130,7 @@ namespace RehabLens.Core
             return RepEvent.None;
           }
           Phase = RepPhase.Rest;
-          if (time - _leftRestAt < _minRepSeconds)
+          if (MovementSeconds(time) < _minRepSeconds)
           {
             return RepEvent.TooFast;
           }

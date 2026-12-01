@@ -114,9 +114,12 @@ namespace RehabLens.Core
       public int FaultFrames;
       public float Min = float.PositiveInfinity;
       public float Max = float.NegativeInfinity;
+      /// <summary>The cue of the peak condition that was missing at the top of this movement.</summary>
+      public string GateCue = "";
 
       public void Reset()
       {
+        GateCue = "";
         Faults.Clear();
         Frames = 0;
         FaultFrames = 0;
@@ -135,12 +138,12 @@ namespace RehabLens.Core
     private readonly List<RepRecord> _repRecords = new List<RepRecord>();
 
     private bool _hasLastTimestamp;
+    private bool _hasSeenPose;
     private double _lastTimestamp;
     private bool _hasStartTime;
     private double _startTime;
     private double _positionPendingSince = -1;
     private bool _targetReachedRaised;
-    private string _gateCue = "";
 
     public ExerciseDefinition Exercise { get; }
 
@@ -271,6 +274,12 @@ namespace RehabLens.Core
         _startTime = t;
       }
       var dt = _hasLastTimestamp ? Math.Max(0.0, Math.Min(t - _lastTimestamp, MaxFrameGapSeconds)) : 0.0;
+      // _lastTimestamp is still the previous frame with a pose, even if no-pose frames came since.
+      if (t - _lastTimestamp > MaxFrameGapSeconds && _hasSeenPose)
+      {
+        SkipGap(t - _lastTimestamp);
+      }
+      _hasSeenPose = true;
       _hasLastTimestamp = true;
       _lastTimestamp = t;
 
@@ -302,6 +311,25 @@ namespace RehabLens.Core
         {
           RaiseTargetReached();
         }
+      }
+    }
+
+    /// <summary>
+    ///   Nothing was tracked for <paramref name="seconds" />. Half-finished debounce timers restart
+    ///   (the gap isn't time spent in, or out of, position or good form) and the gap is left out of
+    ///   the current movement. Faults that were already active stay active until seen corrected.
+    /// </summary>
+    private void SkipGap(double seconds)
+    {
+      _positionPendingSince = -1;
+      for (var i = 0; i < _rules.Length; i++)
+      {
+        _rules[i].ViolatingSince = -1;
+        _rules[i].InRangeSince = -1;
+      }
+      for (var i = 0; i < _counters.Length; i++)
+      {
+        _counters[i].ExcludeTime(seconds);
       }
     }
 
@@ -519,26 +547,29 @@ namespace RehabLens.Core
       {
         acc.FaultFrames++;
       }
+      var repEvent = counter.Update(value, t, peakOk, restOk, engaged);
+      if (repEvent == RepEvent.Started)
+      {
+        acc.GateCue = "";
+      }
       if (engaged && !peakOk && counter.Progress >= 1f && failedPeak != null)
       {
-        // Remember which condition was missing at the top of the movement, for the miss cue.
-        _gateCue = failedPeak.Cue;
+        // Remember which condition was missing at the top of the movement, for the miss cue. Read
+        // after Update, so Progress is this frame's: a peak can last a single frame.
+        acc.GateCue = failedPeak.Cue;
       }
-
-      var repEvent = counter.Update(value, t, peakOk, restOk, engaged);
       switch (repEvent)
       {
         case RepEvent.Started:
           acc.Min = Mathf.Min(acc.Min, value);
           acc.Max = Mathf.Max(acc.Max, value);
-          _gateCue = "";
           break;
         case RepEvent.Completed:
           CompleteRep(index, counter, acc, t);
           break;
         case RepEvent.Partial:
         case RepEvent.Gated:
-          var cue = repEvent == RepEvent.Gated && !string.IsNullOrEmpty(_gateCue) ? _gateCue : Exercise.PartialCue;
+          var cue = repEvent == RepEvent.Gated && !string.IsNullOrEmpty(acc.GateCue) ? acc.GateCue : Exercise.PartialCue;
           PartialReps++;
           if (!string.IsNullOrEmpty(cue))
           {
@@ -566,7 +597,7 @@ namespace RehabLens.Core
         Index = Reps,
         Side = Exercise.PerSide ? index : -1,
         StartTime = (float)(counter.MovementStartedAt - _startTime),
-        Duration = (float)(t - counter.MovementStartedAt),
+        Duration = (float)counter.MovementSeconds(t),
         FormScore = acc.Frames > 0 ? 100f * (acc.Frames - acc.FaultFrames) / acc.Frames : 100f,
         Faults = faults,
         MinValue = float.IsPositiveInfinity(acc.Min) ? float.NaN : acc.Min,

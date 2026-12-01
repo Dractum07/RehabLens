@@ -267,6 +267,101 @@ namespace RehabLens.Core.Tests
       Assert.That(tracker.Reps, Is.GreaterThanOrEqualTo(7));
     }
 
+    // Gaps (pose lost, or the set paused) ------------------------------------------------------
+
+    /// <summary>Feeds <paramref name="count" /> frames of one leg pose at 30 fps, advancing <paramref name="t" />.</summary>
+    private static void Feed(ExerciseSessionTracker tracker, PoseFrame frame, ref double t, int count, float knee, float hip)
+    {
+      for (var i = 0; i < count; i++)
+      {
+        t += 1 / Fps;
+        frame.Timestamp = t;
+        SetLeg(frame, knee, hip);
+        tracker.Update(frame);
+      }
+    }
+
+    [Test]
+    public void Violation_IsNotCountedAcrossATrackingGap()
+    {
+      var tracker = new ExerciseSessionTracker(AnyPhaseSquat(0.4f));
+      var frame = TestPoses.Visible();
+      var t = 0.0;
+      Feed(tracker, frame, ref t, 5, 170, 120);
+      Feed(tracker, frame, ref t, 3, 170, 40); // 0.1 s out of range: too short to be a fault
+      t += 5; // out of view
+      Feed(tracker, frame, ref t, 1, 170, 40);
+
+      Assert.That(tracker.ActiveCue, Is.Null, "the 5 s out of view isn't time spent in bad form");
+      Assert.That(tracker.FaultCounts, Is.Empty);
+    }
+
+    [Test]
+    public void PositionDebounce_IsNotCompletedByATrackingGap()
+    {
+      var tracker = new ExerciseSessionTracker(TestConfigs.Compile(TestConfigs.HoldLike()));
+      var frame = TestPoses.Visible();
+      var t = 0.0;
+      Feed(tracker, frame, ref t, 1, 175, 175);
+      t += 5;
+      Feed(tracker, frame, ref t, 1, 175, 175);
+
+      Assert.That(tracker.InPosition, Is.False, "two frames 5 s apart aren't 0.3 s in position");
+    }
+
+    [Test]
+    public void PausedTime_IsNotPartOfTheRepDuration()
+    {
+      var tracker = new ExerciseSessionTracker(TestConfigs.Compile(TestConfigs.SquatLike()));
+      var frame = TestPoses.Visible();
+      var t = 0.0;
+      Feed(tracker, frame, ref t, 10, 170, 120);
+      Feed(tracker, frame, ref t, 20, 80, 120);
+      t += 20; // paused at the bottom; the session screen sends one no-pose frame on resume
+      frame.HasPose = false;
+      tracker.Update(frame);
+      frame.HasPose = true;
+      Feed(tracker, frame, ref t, 15, 170, 120);
+
+      Assert.That(tracker.Reps, Is.EqualTo(1));
+      Assert.That(tracker.RepRecords[0].Duration, Is.LessThan(2f));
+    }
+
+    [Test]
+    public void PausedTime_DoesNotLetAJitterPassTheMinimumRepTime()
+    {
+      var tracker = new ExerciseSessionTracker(TestConfigs.Compile(TestConfigs.SquatLike()));
+      var frame = TestPoses.Visible();
+      var t = 0.0;
+      Feed(tracker, frame, ref t, 10, 170, 120);
+      Feed(tracker, frame, ref t, 3, 80, 120); // 0.1 s down...
+      t += 10;
+      Feed(tracker, frame, ref t, 4, 170, 120); // ...and back up: far under minRepSeconds (0.5 s) of movement
+
+      Assert.That(tracker.Reps, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void GatedMiss_NamesTheMissingCondition_EvenWhenThePeakIsOneFrame()
+    {
+      var config = TestConfigs.SquatLike();
+      config.formRules = new FormRule[0];
+      config.rep.peakChecks = new[] { new RangeCheck { metric = TestConfigs.Hip(), min = 50, max = 180, cue = "Lift your chest at the bottom" } };
+      var tracker = new ExerciseSessionTracker(TestConfigs.Compile(config));
+      var events = new List<TrackerEvent>();
+      tracker.EventRaised += events.Add;
+      var frame = TestPoses.Visible();
+      var t = 0.0;
+      Feed(tracker, frame, ref t, 10, 170, 120);
+      Feed(tracker, frame, ref t, 3, 130, 120);
+      Feed(tracker, frame, ref t, 2, 80, 40); // smoothed, only the second frame reaches the peak zone
+      Feed(tracker, frame, ref t, 12, 170, 120);
+
+      Assert.That(tracker.Reps, Is.EqualTo(0));
+      var misses = events.Where(e => e.Kind == TrackerEventKind.PartialRep).Select(e => e.Message);
+      Assert.That(string.Join(" | ", misses), Is.EqualTo("Lift your chest at the bottom"));
+    }
+
     [Test]
     public void ShippedConfigs_RunOverAStreamWithoutThrowing()
     {
