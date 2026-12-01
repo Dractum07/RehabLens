@@ -1,0 +1,7 @@
+build/
+out/*
+# The finished project video and its subtitles are kept (stored with Git LFS)
+!out/video.mp4
+!out/video.srt
+.env
+history/
