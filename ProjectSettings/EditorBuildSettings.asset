@@ -6,8 +6,20 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/ARPoseTracking.unity
+    guid: bdc3bd35fd03a3a4c8ba87f16edf826d
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/MediaPipeUnity/Samples/Scenes/Pose Landmark Detection/Pose Landmark
+      Detection.unity
+    guid: 927caf745c48e562eaa2cda915b091b4
   m_configObjects:
+    UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 946099e4a394f614c8c46c49034e01d8, type: 2}
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 1c2379db988e3ef4e972f4813df72a29, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: a28980c9d1129c9489502088eadd1d95, type: 2}
+    xr.sdk.mock-hmd.settings: {fileID: 11400000, guid: fd9362e706b0088448f1785058619490, type: 2}
   m_UseUCBPForAssetBundles: 0
