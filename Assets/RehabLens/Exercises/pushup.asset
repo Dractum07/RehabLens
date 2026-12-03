@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: pushup
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: pushup
+    displayName: Push-ups
+    order: 2
+    mode: 0
+    framing: 2
+    cameraView: 2
+    cameraHint: Phone on the floor or a low shelf, side-on to you, about 2 m away.
+    instructions: High plank, hands under your shoulders. Lower your chest towards
+      the floor, then push back up.
+    keyCues:
+    - Straight line from head to heels
+    - Chest close to the floor
+    - Hands under your shoulders
+    primary:
+      type: 0
+      joints: 0b0000000d0000000f000000
+      side: 5
+      space: 0
+    rep:
+      restThreshold: 160
+      peakThreshold: 90
+      minRepSeconds: 0.8
+      perSide: 0
+      partialCue: Go lower. Bring your chest closer to the floor.
+      partialFraction: 0.4
+      targetReps: 10
+      peakChecks: []
+      restChecks: []
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 0b0000001b000000
+        side: 5
+        space: 1
+      min: 50
+      max: 130
+      cue: 
+    positionHint: Get into a high plank, side-on to the camera.
+    formRules:
+    - id: hips_sagging
+      metric:
+        type: 3
+        joints: 0b000000170000001b000000
+        side: 5
+        space: 1
+      min: -0.09
+      max: 100
+      phase: 0
+      cue: Lift your hips into a straight line.
+      minDurationSeconds: 0.4
+      highlight: 0b000000170000001b000000
+    - id: hips_piking
+      metric:
+        type: 3
+        joints: 0b000000170000001b000000
+        side: 5
+        space: 1
+      min: -100
+      max: 0.09
+      phase: 0
+      cue: Lower your hips into a straight line.
+      minDurationSeconds: 0.4
+      highlight: 0b000000170000001b000000

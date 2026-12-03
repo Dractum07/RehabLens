@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: bicep_curl
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: bicep_curl
+    displayName: Bicep Curls
+    order: 5
+    mode: 0
+    framing: 1
+    cameraView: 1
+    cameraHint: Phone at chest height, about 1.5-2 m away, facing you.
+    instructions: Stand tall, arms by your sides. Curl your hands up to your shoulders,
+      then lower them all the way down. One or both arms.
+    keyCues:
+    - Elbows pinned to your sides
+    - 'Full range: down and up'
+    - Keep your body still
+    primary:
+      type: 0
+      joints: 0b0000000d0000000f000000
+      side: 3
+      space: 0
+    rep:
+      restThreshold: 150
+      peakThreshold: 50
+      minRepSeconds: 0.8
+      perSide: 0
+      partialCue: Curl all the way up to your shoulder.
+      partialFraction: 0.45
+      targetReps: 10
+      peakChecks: []
+      restChecks: []
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 30
+      cue: 
+    positionHint: Stand upright facing the camera, arms by your sides.
+    formRules:
+    - id: elbow_drift
+      metric:
+        type: 0
+        joints: 170000000b0000000d000000
+        side: 4
+        space: 0
+      min: 0
+      max: 35
+      phase: 2
+      cue: Keep your elbows pinned to your sides.
+      minDurationSeconds: 0.4
+      highlight: 0b0000000d000000
+    - id: shoulder_swing
+      metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 15
+      phase: 0
+      cue: Don't swing. Keep your body still.
+      minDurationSeconds: 0.4
+      highlight: 0b00000017000000

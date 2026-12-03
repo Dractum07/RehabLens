@@ -1,0 +1,11 @@
+{
+  "title": "RehabLens",
+  "theme": "studio",
+  "size": "16:9",
+  "voice": "af_heart",
+  "music": true,
+  "captions": "auto",
+  "watermark": false,
+  "heard": { "thirty-three": ["33"] },
+  "defaults": "0.6"
+}

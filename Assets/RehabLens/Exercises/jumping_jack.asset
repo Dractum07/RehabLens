@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: jumping_jack
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: jumping_jack
+    displayName: Jumping Jacks
+    order: 7
+    mode: 0
+    framing: 0
+    cameraView: 1
+    cameraHint: Phone at waist height, 2.5-3 m away, facing you or at 45 degrees.
+    instructions: Feet together, arms down. Jump your feet wide and raise your arms
+      overhead, then jump back. One rep per full open-and-close.
+    keyCues:
+    - Hands meet above your head
+    - Feet wider than your shoulders
+    - Land softly, feet together
+    primary:
+      type: 0
+      joints: 170000000b0000000d000000
+      side: 2
+      space: 0
+    rep:
+      restThreshold: 50
+      peakThreshold: 140
+      minRepSeconds: 0.4
+      perSide: 0
+      partialCue: Raise your arms all the way overhead.
+      partialFraction: 0.4
+      targetReps: 20
+      peakChecks:
+      - metric:
+          type: 4
+          joints: 000000000f000000
+          side: 3
+          space: 1
+        min: 0
+        max: 100
+        cue: Raise your hands above your head.
+      - metric:
+          type: 1
+          joints: 1b0000001c0000000b0000000c000000
+          side: 6
+          space: 0
+        min: 1.5
+        max: 100
+        cue: Jump your feet wider.
+      restChecks:
+      - metric:
+          type: 1
+          joints: 1b0000001c0000000b0000000c000000
+          side: 6
+          space: 0
+        min: 0
+        max: 1.1
+        cue: 
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 30
+      cue: 
+    positionHint: Stand facing the camera, feet together, arms by your sides.
+    formRules: []

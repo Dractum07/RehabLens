@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: high_knees
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: high_knees
+    displayName: High Knees
+    order: 10
+    mode: 0
+    framing: 0
+    cameraView: 1
+    cameraHint: Phone at waist height, 2.5-3 m away, facing you.
+    instructions: Jog on the spot, lifting each knee up to hip height. Each knee
+      lift counts as one rep.
+    keyCues:
+    - Knees up to hip height
+    - Stay tall
+    - Quick, light steps
+    primary:
+      type: 4
+      joints: 1700000019000000
+      side: 2
+      space: 1
+    rep:
+      restThreshold: -0.55
+      peakThreshold: -0.05
+      minRepSeconds: 0.25
+      perSide: 1
+      partialCue: Lift your knees higher, up to hip height.
+      partialFraction: 0.45
+      targetReps: 20
+      peakChecks: []
+      restChecks: []
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 35
+      cue: 
+    positionHint: Stand upright facing the camera.
+    formRules:
+    - id: stay_tall
+      metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 20
+      phase: 0
+      cue: Stay tall. Don't lean back.
+      minDurationSeconds: 0.4
+      highlight: 0b00000017000000

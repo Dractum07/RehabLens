@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: lunge
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: lunge
+    displayName: Lunges
+    order: 3
+    mode: 0
+    framing: 0
+    cameraView: 2
+    cameraHint: Phone at waist height, 2-3 m away, side-on to you.
+    instructions: Stand tall. Step forward and lower until your front knee is bent
+      to about 90 degrees, then push back up. Alternate legs.
+    keyCues:
+    - "Front knee at about 90\xB0"
+    - Knee behind your toes
+    - Torso upright
+    primary:
+      type: 0
+      joints: 17000000190000001b000000
+      side: 3
+      space: 0
+    rep:
+      restThreshold: 160
+      peakThreshold: 100
+      minRepSeconds: 0.8
+      perSide: 0
+      partialCue: Go lower. Bend your front knee to about 90 degrees.
+      partialFraction: 0.4
+      targetReps: 10
+      peakChecks: []
+      restChecks: []
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 45
+      cue: 
+    positionHint: Stand tall, side-on to the camera.
+    formRules:
+    - id: knee_past_toes
+      metric:
+        type: 5
+        joints: 1d0000001f00000019000000
+        side: 4
+        space: 1
+      min: -100
+      max: 0.25
+      phase: 3
+      cue: Keep your front knee behind your toes.
+      minDurationSeconds: 0.25
+      highlight: 190000001b000000
+    - id: torso_lean
+      metric:
+        type: 2
+        joints: 170000000b000000
+        side: 2
+        space: 1
+      min: 0
+      max: 25
+      phase: 2
+      cue: Keep your torso upright.
+      minDurationSeconds: 0.4
+      highlight: 0b00000017000000

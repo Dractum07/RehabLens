@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b21a683bb5c48b6418109649c88bad30, type: 3}
+  m_Name: ExerciseCatalog
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseCatalog
+  exercises:
+  - {fileID: 11400000, guid: d9ee839ac81a6ec4791d6e3301427686, type: 2}
+  - {fileID: 11400000, guid: 5fcd9cd54c31c2248b8e38fe22467e98, type: 2}
+  - {fileID: 11400000, guid: dca9b3be8b6ce5b42ad8f45c3c4b728b, type: 2}
+  - {fileID: 11400000, guid: 3e8bb600f9d3d5a4d8760698566e20ff, type: 2}
+  - {fileID: 11400000, guid: a6572e906879c774ebe018304183b2ad, type: 2}
+  - {fileID: 11400000, guid: 54f59479f0fc6ea45a769082bc4bb2ad, type: 2}
+  - {fileID: 11400000, guid: f264259e28a224f48a16998c3c5988e2, type: 2}
+  - {fileID: 11400000, guid: 46444415f20f76b4dad879b3be68104f, type: 2}
+  - {fileID: 11400000, guid: e670d3d0370388f4fa84d78f2fadf93c, type: 2}
+  - {fileID: 11400000, guid: 559c22b33c21dcf4598281cde8cd32e4, type: 2}

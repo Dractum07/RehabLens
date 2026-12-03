@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0043d86941e802f4a9b22ae53ac92769, type: 3}
+  m_Name: plank
+  m_EditorClassIdentifier: RehabLens.Core::RehabLens.Core.ExerciseDefinitionAsset
+  config:
+    id: plank
+    displayName: Plank
+    order: 4
+    mode: 1
+    framing: 2
+    cameraView: 2
+    cameraHint: Phone on the floor or a low shelf, side-on to you, about 2 m away.
+    instructions: Forearm or high plank. Hold a straight line from your shoulders
+      to your ankles. The timer only runs while your form is good.
+    keyCues:
+    - Straight line shoulders to ankles
+    - Don't let your hips sag
+    - Don't pike your hips up
+    primary:
+      type: 0
+      joints: 0b000000170000001b000000
+      side: 5
+      space: 0
+    rep:
+      restThreshold: 0
+      peakThreshold: 0
+      minRepSeconds: 0.5
+      perSide: 0
+      partialCue: 
+      partialFraction: 0.4
+      targetReps: 10
+      peakChecks: []
+      restChecks: []
+    hold:
+      targetSeconds: 30
+    positionChecks:
+    - metric:
+        type: 2
+        joints: 0b0000001b000000
+        side: 5
+        space: 1
+      min: 50
+      max: 130
+      cue: 
+    - metric:
+        type: 0
+        joints: 170000000b0000000d000000
+        side: 5
+        space: 0
+      min: 45
+      max: 135
+      cue: 
+    positionHint: Get into a forearm or high plank, side-on to the camera.
+    formRules:
+    - id: hips_sagging
+      metric:
+        type: 3
+        joints: 0b000000170000001b000000
+        side: 5
+        space: 1
+      min: -0.066
+      max: 100
+      phase: 0
+      cue: Your hips are sagging. Lift them into a straight line.
+      minDurationSeconds: 0.4
+      highlight: 0b000000170000001b000000
+    - id: hips_piking
+      metric:
+        type: 3
+        joints: 0b000000170000001b000000
+        side: 5
+        space: 1
+      min: -100
+      max: 0.066
+      phase: 0
+      cue: Your hips are too high. Lower them into a straight line.
+      minDurationSeconds: 0.4
+      highlight: 0b000000170000001b000000
